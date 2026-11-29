@@ -23,6 +23,7 @@ const igcseSectionOrder = [
   'algorithms',
   'data-representation',
   'networks',
+  'hardware',
 ];
 
 function formatSectionTitle(slug: string) {
