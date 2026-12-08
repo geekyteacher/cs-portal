@@ -248,6 +248,32 @@ main {
   margin: 10px 0 0 18px;
 }
 
+.curriculum-nav__group-list {
+  gap: 9px !important;
+}
+
+.curriculum-nav__unit {
+  margin: 4px 0;
+}
+
+.curriculum-nav__unit summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.4;
+  list-style-position: outside;
+}
+
+.curriculum-nav__unit[open] summary {
+  color: var(--accent);
+}
+
+.curriculum-nav__unit ul {
+  margin: 8px 0 4px 14px !important;
+  padding-left: 9px !important;
+  border-left: 1px solid var(--line);
+}
+
 .curriculum-nav ul,
 .school-links ul {
   display: grid;

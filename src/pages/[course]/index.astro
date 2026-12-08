@@ -17,11 +17,22 @@ const lessons = await getCollection(
   (lesson) => lesson.id.startsWith(`${course.slug}/`) && !lesson.data.draft,
 );
 const sections = groupLessons(course.slug, lessons);
-const hasUnits = lessons.some((lesson) => lesson.data.type === 'unit');
-const pageSections = groupLessons(
-  course.slug,
-  hasUnits ? lessons.filter((lesson) => lesson.data.type === 'unit') : lessons,
-);
+const pageSections = sections
+  .map((section) => {
+    const units = section.lessons.filter((lesson) => lesson.data.type === 'unit');
+    const unitPrefixes = units.map((unit) => unit.id.replace(/\/index$/, ''));
+    const standaloneLessons = section.lessons.filter(
+      (lesson) =>
+        lesson.data.type !== 'unit' &&
+        !unitPrefixes.some((unitPrefix) => lesson.id.startsWith(`${unitPrefix}/`)),
+    );
+
+    return {
+      ...section,
+      lessons: [...units, ...standaloneLessons],
+    };
+  })
+  .filter((section) => section.lessons.length > 0);
 ---
 
 <CourseLayout title={course.title} course={course} sections={sections}>

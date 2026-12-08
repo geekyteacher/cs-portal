@@ -62,6 +62,30 @@ const alevelGroups = [
     }))
     .filter((section) => section.lessons.length > 0),
 ];
+
+const igcseGroups = sections.map((section) => {
+  const units = section.lessons.filter((lesson) => lesson.data.type === 'unit');
+  const unitPrefixes = units.map((unit) => unit.id.replace(/\/index$/, ''));
+  const standaloneLessons = section.lessons.filter(
+    (lesson) =>
+      lesson.data.type !== 'unit' &&
+      !unitPrefixes.some((unitPrefix) => lesson.id.startsWith(`${unitPrefix}/`)),
+  );
+  const activeUnit = units.find((unit) => {
+    const unitPrefix = unit.id.replace(/\/index$/, '');
+    return activeId === unit.id || activeId?.startsWith(`${unitPrefix}/`);
+  });
+  const sectionIsActive =
+    !activeId ||
+    section.lessons.some(
+      (lesson) =>
+        lesson.id === activeId ||
+        activeId.startsWith(`${lesson.id.replace(/\/index$/, '')}/`) ||
+        activeId === lesson.id.replace(/\/index$/, ''),
+    );
+
+  return { ...section, units, standaloneLessons, activeUnit, sectionIsActive };
+});
 ---
 
 <nav class="curriculum-nav" aria-label="Course contents">
@@ -93,6 +117,68 @@ const alevelGroups = [
           </details>
         );
       })
+    ) : courseSlug === 'igcse' ? (
+      igcseGroups.map((group) => (
+        <details class="curriculum-nav__group" open={!activeId || group.sectionIsActive}>
+          <summary>{group.title}</summary>
+          <ul class="curriculum-nav__group-list">
+            {group.standaloneLessons.map((lesson) => {
+              const lessonSlug = getEntryRouteSlug(lesson);
+
+              return (
+                <li>
+                  <a
+                    href={`/${courseSlug}/${lessonSlug}`}
+                    aria-current={lesson.id === activeId ? 'page' : undefined}
+                  >
+                    {lesson.data.title}
+                  </a>
+                </li>
+              );
+            })}
+            {group.units.map((unit) => {
+              const unitPrefix = unit.id.replace(/\/index$/, '');
+              const unitLessons = group.lessons.filter(
+                (lesson) => lesson.id !== unit.id && lesson.id.startsWith(`${unitPrefix}/`),
+              );
+              const unitIsActive = group.activeUnit?.id === unit.id;
+              const unitSlug = getEntryRouteSlug(unit);
+
+              return (
+                <li>
+                  <details class="curriculum-nav__unit" open={unitIsActive}>
+                    <summary>{unit.data.title}</summary>
+                    <ul>
+                      <li>
+                        <a
+                          href={`/${courseSlug}/${unitSlug}`}
+                          aria-current={unit.id === activeId ? 'page' : undefined}
+                        >
+                          Overview
+                        </a>
+                      </li>
+                      {unitLessons.map((lesson) => {
+                        const lessonSlug = getEntryRouteSlug(lesson);
+
+                        return (
+                          <li>
+                            <a
+                              href={`/${courseSlug}/${lessonSlug}`}
+                              aria-current={lesson.id === activeId ? 'page' : undefined}
+                            >
+                              {lesson.data.title}
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      ))
     ) : (
       visibleSections.map((section) => (
         <section class="curriculum-nav__section">

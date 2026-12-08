@@ -32,7 +32,7 @@ export const courses = [
   {
     slug: 'igcse',
     title: 'GCSE Computer Science',
-    description: 'Programming, algorithms, data representation, and networks.',
+    description: 'Programming, algorithms, data representation, networks, and hardware.',
   },
   {
     slug: 'alevel',
