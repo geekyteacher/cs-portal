@@ -114,7 +114,7 @@ and depth for CAD, 3D printing, or imaging.
 | High-quality tablet requiring pinch and zoom | | |
 | Low-cost industrial panel used with a stylus | | |
 
-## Exit check
+## Exit check 
 
 1. What does an ADC do to a digital camera's pixel signals?
 2. Why can OCR make a scanned page easier to edit?
