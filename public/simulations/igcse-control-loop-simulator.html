@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IGCSE CS 3.2.3 — Smart Greenhouse Control Loop Simulator</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-alt: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    line-height: 1.45;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #1e3a8a, #0f172a);
+    border: 1px solid #3b82f6;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; color: #fff; }
+  header p { margin: 4px 0 0; font-size: 0.88rem; color: #bfdbfe; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: all 0.15s;
+  }
+  .tab-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+  .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.2); }
+
+  .mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    gap: 10px;
+  }
+  .toggle-group { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+  .pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .pill.control { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+  .pill.monitoring { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 960px) {
+    .pipeline { grid-template-columns: 1fr; }
+  }
+  .stage {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stage-num {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .stage h2 { margin: 0 0 8px; font-size: 1.02rem; }
+  .val-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.9rem;
+    margin: 8px 0;
+  }
+  .big-val { font-size: 1.35rem; font-weight: 700; color: #fff; }
+  .sub-val { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 6px 0; }
+  select, button.action-btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  button.action-btn:hover { border-color: var(--accent); }
+  button.primary-btn {
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: 700;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button.primary-btn:hover { opacity: 0.92; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    width: 100%;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .status-on { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--red); }
+  .status-ok { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid var(--green); }
+  .status-warn { background: rgba(245, 158, 11, 0.2); color: #fde047; border: 1px solid var(--amber); }
+
+  .feedback-banner {
+    background: var(--panel);
+    border: 1px dashed var(--accent);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+  }
+
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 850px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 1rem; color: var(--accent); }
+  .exam-output {
+    background: var(--bg);
+    border-left: 4px solid var(--green);
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+  }
+  .challenge-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .options-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .opt-btn {
+    background: var(--panel-alt);
+    color: #fff;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .opt-btn:hover { border-color: var(--accent); }
+  .opt-btn.correct { background: rgba(34,197,94,0.25); border-color: var(--green); color: #86efac; }
+  .opt-btn.wrong { background: rgba(239,68,68,0.25); border-color: var(--red); color: #fca5a5; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>IGCSE Computer Science (0478 / 0984) • Interactive Control Loop Lab</h1>
+      <p>Topic 3.2.3: Trace real-time Analogue → ADC → Microprocessor → DAC → Actuator feedback loops</p>
+    </div>
+    <div class="tabs" id="scenarioTabs">
+      <button class="tab-btn active" data-scen="greenhouse">1. Greenhouse (Temp)</button>
+      <button class="tab-btn" data-scen="irrigation">2. Soil Irrigation (Moisture)</button>
+      <button class="tab-btn" data-scen="streetlight">3. Motorway Lights (Light)</button>
+      <button class="tab-btn" data-scen="reactor">4. Chemical Vat (pH)</button>
+    </div>
+  </header>
+
+  <div class="mode-bar">
+    <div class="toggle-group">
+      <strong>System Mode:</strong>
+      <button class="action-btn" id="modeToggleBtn">Switch to Monitoring Only</button>
+      <span id="modePill" class="pill control">Control System (Feedback Active)</span>
+    </div>
+    <div class="toggle-group">
+      <label><input type="checkbox" id="autoLoopChk"> <strong>Auto-Simulate Environment Feedback</strong> (watch actuator change sensor reading!)</label>
+    </div>
+  </div>
+
+  <!-- 5-Stage Hardware Pipeline -->
+  <div class="pipeline">
+    <!-- Stage 1: Sensor -->
+    <div class="stage">
+      <div>
+        <div class="stage-num">Stage 1 • Input Sensor</div>
+        <h2 id="sensorTitle">Temperature Sensor</h2>
+        <p style="font-size:0.83rem; color:var(--muted); margin:0 0 8px;" id="sensorDesc">Measures continuous thermal energy in the air.</p>
+        <label style="font-size:0.82rem;">Drag Environment Level:</label>
+        <input type="range" id="envSlider" min="0" max="100" value="35">
+      </div>
+      <div class="val-box">
+        <div class="sub-val">Analogue Output (Continuous Voltage)</div>
+        <div class="big-val" id="analogueVal">18.0 °C (1.75 V)</div>
+      </div>
+    </div>
+
+    <!-- Stage 2: ADC -->
+    <div class="stage">
+      <div>
+        <div class="stage-num">Stage 2 • Interface</div>
+        <h2>Analogue-to-Digital Converter (ADC)</h2>
+        <p style="font-size:0.83rem; color:var(--muted); margin:0;">Computers only process binary. The ADC samples the analogue voltage and converts it to an 8-bit digital integer (0–255).</p>
+      </div>
+      <div class="val-box">
+        <div class="sub-val">8-Bit Binary Sent to CPU</div>
+        <div class="big-val" style="font-size:1.1rem; color:#38bdf8;" id="binaryVal">01011001</div>
+        <div class="sub-val" id="denaryVal">Denary sample: 89 / 255</div>
+      </div>
+    </div>
+
+    <!-- Stage 3: Microprocessor -->
+    <div class="stage">
+      <div>
+        <div class="stage-num">Stage 3 • Processing</div>
+        <h2>Microprocessor</h2>
+        <p style="font-size:0.83rem; color:var(--muted); margin:0 0 6px;">Compares incoming digital value against the stored <strong>pre-set target</strong>:</p>
+        <label style="font-size:0.82rem;">Pre-Set Threshold: <strong id="threshLabel">24 °C</strong></label>
+        <input type="range" id="threshSlider" min="10" max="90" value="55">
+      </div>
+      <div class="val-box">
+        <div class="sub-val">Decision Logic</div>
+        <div style="font-weight:700; font-size:0.88rem;" id="cpuDecision">18.0°C &lt; 24.0°C → Below target</div>
+      </div>
+    </div>
+
+    <!-- Stage 4: DAC -->
+    <div class="stage">
+      <div>
+        <div class="stage-num">Stage 4 • Output Interface</div>
+        <h2>Digital-to-Analogue Converter (DAC)</h2>
+        <p style="font-size:0.83rem; color:var(--muted); margin:0;" id="dacDesc">Converts the microprocessor's digital control signal back into an analogue electrical current to drive physical hardware.</p>
+      </div>
+      <div class="val-box">
+        <div class="sub-val">Output Signal State</div>
+        <div class="big-val" style="font-size:1.05rem;" id="dacSignal">HIGH (5.0 V Drive)</div>
+      </div>
+    </div>
+
+    <!-- Stage 5: Actuator / Output -->
+    <div class="stage">
+      <div>
+        <div class="stage-num">Stage 5 • Physical Output</div>
+        <h2 id="actuatorTitle">Heater & Vent Actuator</h2>
+        <p style="font-size:0.83rem; color:var(--muted); margin:0;" id="actuatorDesc">Electromechanical relay/motor that physically alters the environment.</p>
+      </div>
+      <div>
+        <div class="status-badge status-on" id="actuatorStatus">ACTUATOR ON: Heater Running</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feedback-banner">
+    <div>
+      <strong>Feedback Loop Status:</strong>
+      <span id="feedbackText">Because the heater is ON, room temperature rises—changing the next sensor reading in a continuous loop.</span>
+    </div>
+    <button class="primary-btn" id="stepBtn">Step Loop Once (+1 Cycle)</button>
+  </div>
+
+  <div class="bottom-grid">
+    <!-- Live 6-Mark Exam Answer Builder -->
+    <div class="card">
+      <h3>Live 6-Mark Exam Answer Generator (Updates as You Move Sliders)</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin:0 0 8px;">Use this structure to score full marks on IGCSE Paper 1 sensor questions:</p>
+      <div class="exam-output" id="examAnswer"></div>
+    </div>
+
+    <!-- Quick Diagnostic Mini-Quiz -->
+    <div class="card">
+      <h3>Quick Fault & Concept Check (3 Questions)</h3>
+      <div id="quizContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const scenarios = {
+  greenhouse: {
+    sensorTitle: "Temperature Sensor",
+    sensorDesc: "Measures continuous heat energy inside the greenhouse.",
+    actuatorTitle: "Heater Relay / Vent Motor",
+    actuatorDesc: "Switches heater ON when too cold; turns OFF once pre-set temperature is reached.",
+    unit: "°C",
+    minReal: 5,
+    maxReal: 40,
+    defaultEnv: 35,
+    defaultThresh: 55,
+    triggerWhen: "below",
+    actionOn: "ACTUATOR ON: Heater Running",
+    actionOff: "ACTUATOR OFF: Target Reached",
+    monitorWarn: "ALARM / DISPLAY: Temp Below Safe Limit!",
+    monitorOk: "DISPLAY: Temp Within Normal Range",
+    effectDir: 1
+  },
+  irrigation: {
+    sensorTitle: "Moisture Sensor",
+    sensorDesc: "Measures electrical resistance to detect water content trapped in soil.",
+    actuatorTitle: "Solenoid Water Valve",
+    actuatorDesc: "Opens water valve to irrigate crops when soil moisture drops below pre-set level.",
+    unit: "%",
+    minReal: 0,
+    maxReal: 100,
+    defaultEnv: 25,
+    defaultThresh: 45,
+    triggerWhen: "below",
+    actionOn: "VALVE OPEN: Watering Soil",
+    actionOff: "VALVE CLOSED: Soil Moist",
+    monitorWarn: "ALERT: Soil Moisture Low!",
+    monitorOk: "DISPLAY: Soil Moisture Optimal",
+    effectDir: 1
+  },
+  streetlight: {
+    sensorTitle: "Light Sensor (Photodiode)",
+    sensorDesc: "Measures ambient light intensity along the motorway.",
+    actuatorTitle: "Street Lamp Relay Switch",
+    actuatorDesc: "Closes high-voltage relay to turn street lamps ON when light falls below pre-set threshold.",
+    unit: " lux",
+    minReal: 0,
+    maxReal: 1000,
+    defaultEnv: 20,
+    defaultThresh: 40,
+    triggerWhen: "below",
+    actionOn: "LAMPS ON: Low Ambient Light",
+    actionOff: "LAMPS OFF: Daylight Detected",
+    monitorWarn: "LOGGED: Darkness Detected (No Auto-Switch)",
+    monitorOk: "LOGGED: Daylight Level Normal",
+    effectDir: 0
+  },
+  reactor: {
+    sensorTitle: "pH Sensor",
+    sensorDesc: "Measures acidity/alkalinity of chemical solution (0–14 scale).",
+    actuatorTitle: "Alkali Dosing Valve",
+    actuatorDesc: "Opens valve to add alkaline buffer if solution becomes too acidic (pH < pre-set).",
+    unit: " pH",
+    minReal: 2.0,
+    maxReal: 11.0,
+    defaultEnv: 30,
+    defaultThresh: 50,
+    triggerWhen: "below",
+    actionOn: "VALVE OPEN: Adding Alkali",
+    actionOff: "VALVE CLOSED: pH Balanced",
+    monitorWarn: "ALARM: Solution Too Acidic!",
+    monitorOk: "DISPLAY: pH Level Safe",
+    effectDir: 1
+  }
+};
+
+const quizQuestions = [
+  {
+    q: "1. Why must sensor data pass through an ADC before reaching the microprocessor?",
+    opts: ["Sensors output analogue signals; CPUs only process digital binary", "To boost power for motors", "To store pre-set values"],
+    ans: 0
+  },
+  {
+    q: "2. What makes a Control system different from a Monitoring system?",
+    opts: ["It uses an ADC", "Actuators physically change the environment, creating a feedback loop", "It displays graphs on a screen"],
+    ans: 1
+  },
+  {
+    q: "3. Which sensor measures water vapour in the air rather than water in soil?",
+    opts: ["Moisture sensor", "Level sensor", "Humidity sensor"],
+    ans: 2
+  }
+];
+
+let currentKey = "greenhouse";
+let isControlMode = true;
+let autoTimer = null;
+
+const envSlider = document.getElementById("envSlider");
+const threshSlider = document.getElementById("threshSlider");
+
+function mapToReal(pct, sc) {
+  const val = sc.minReal + (pct / 100) * (sc.maxReal - sc.minReal);
+  return sc.unit === " pH" ? val.toFixed(1) : Math.round(val);
+}
+
+function updateUI() {
+  const sc = scenarios[currentKey];
+  const envPct = Number(envSlider.value);
+  const threshPct = Number(threshSlider.value);
+
+  const realVal = mapToReal(envPct, sc);
+  const realThresh = mapToReal(threshPct, sc);
+  const voltage = ((envPct / 100) * 5).toFixed(2);
+  const adcInt = Math.round((envPct / 100) * 255);
+  const adcBin = adcInt.toString(2).padStart(8, "0");
+
+  document.getElementById("sensorTitle").textContent = sc.sensorTitle;
+  document.getElementById("sensorDesc").textContent = sc.sensorDesc;
+  document.getElementById("actuatorTitle").textContent = sc.actuatorTitle;
+  document.getElementById("actuatorDesc").textContent = sc.actuatorDesc;
+
+  document.getElementById("analogueVal").textContent = `${realVal}${sc.unit} (${voltage} V)`;
+  document.getElementById("binaryVal").textContent = adcBin;
+  document.getElementById("denaryVal").textContent = `Denary sample: ${adcInt} / 255`;
+  document.getElementById("threshLabel").textContent = `${realThresh}${sc.unit}`;
+
+  const triggered = Number(realVal) < Number(realThresh);
+  const compSymbol = triggered ? "<" : "≥";
+  document.getElementById("cpuDecision").textContent =
+    `${realVal}${sc.unit} ${compSymbol} ${realThresh}${sc.unit} → ${triggered ? "Action Needed" : "Within Target"}`;
+
+  const statusEl = document.getElementById("actuatorStatus");
+  const dacEl = document.getElementById("dacSignal");
+  const fbEl = document.getElementById("feedbackText");
+
+  if (isControlMode) {
+    if (triggered) {
+      dacEl.textContent = "HIGH (5.0 V Analogue Drive)";
+      statusEl.textContent = sc.actionOn;
+      statusEl.className = "status-badge status-on";
+      fbEl.textContent = sc.effectDir === 0
+        ? "Lamp illuminates the road; sensor keeps sampling continuously every cycle."
+        : `Actuator is active, pushing ${sc.sensorTitle.toLowerCase()} readings back toward ${realThresh}${sc.unit} (closed feedback loop).`;
+    } else {
+      dacEl.textContent = "LOW (0.0 V Idle)";
+      statusEl.textContent = sc.actionOff;
+      statusEl.className = "status-badge status-ok";
+      fbEl.textContent = "Reading meets pre-set target. Actuator stays OFF while sensor continues sampling.";
+    }
+  } else {
+    dacEl.textContent = "N/A (No Actuator Connected)";
+    if (triggered) {
+      statusEl.textContent = sc.monitorWarn;
+      statusEl.className = "status-badge status-warn";
+    } else {
+      statusEl.textContent = sc.monitorOk;
+      statusEl.className = "status-badge status-ok";
+    }
+    fbEl.textContent = "Monitoring only: system logs data or alerts a human, so the output does NOT change the environment.";
+  }
+
+  // Build live 6-mark exam answer
+  document.getElementById("examAnswer").innerHTML = `
+    <strong>1. Sensor:</strong> The <strong>${sc.sensorTitle.toLowerCase()}</strong> continuously captures real-world physical data (currently ${realVal}${sc.unit}) as an <strong>analogue</strong> signal.<br>
+    <strong>2. ADC:</strong> An <strong>Analogue-to-Digital Converter (ADC)</strong> converts this signal into digital binary (<code>${adcBin}</code>) so the microprocessor can process it.<br>
+    <strong>3. Processing:</strong> The <strong>microprocessor</strong> compares the incoming value (${realVal}${sc.unit}) against a <strong>pre-set value</strong> (${realThresh}${sc.unit}) stored in memory.<br>
+    <strong>4. Output / DAC:</strong> ${isControlMode
+      ? `Because ${realVal}${sc.unit} is ${triggered ? "below" : "at or above"} the target, the microprocessor sends a signal (via a <strong>DAC</strong>) to switch the <strong>${sc.actuatorTitle.toLowerCase()}</strong> <strong>${triggered ? "ON" : "OFF"}</strong>.`
+      : `In <strong>monitoring mode</strong>, no actuator is triggered; instead, a warning/reading is sent to a screen or alarm.`}<br>
+    <strong>5. Loop:</strong> ${isControlMode
+      ? "The actuator's action affects the next sensor reading, and this <strong>feedback loop</strong> repeats continuously."
+      : "The system continues sampling and checking readings without altering the environment."}
+  `;
+}
+
+function stepFeedback() {
+  const sc = scenarios[currentKey];
+  if (!isControlMode) return;
+  const envPct = Number(envSlider.value);
+  const threshPct = Number(threshSlider.value);
+  if (envPct < threshPct && sc.effectDir === 1) {
+    envSlider.value = Math.min(100, envPct + 3);
+  } else if (sc.effectDir === 1 && envPct > 15) {
+    // Natural drift downward when heater/valve is off
+    envSlider.value = Math.max(0, envPct - 1);
+  }
+  updateUI();
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentKey = btn.dataset.scen;
+    const sc = scenarios[currentKey];
+    envSlider.value = sc.defaultEnv;
+    threshSlider.value = sc.defaultThresh;
+    updateUI();
+  });
+});
+
+document.getElementById("modeToggleBtn").addEventListener("click", (e) => {
+  isControlMode = !isControlMode;
+  const pill = document.getElementById("modePill");
+  if (isControlMode) {
+    e.target.textContent = "Switch to Monitoring Only";
+    pill.textContent = "Control System (Feedback Active)";
+    pill.className = "pill control";
+  } else {
+    e.target.textContent = "Switch to Control System";
+    pill.textContent = "Monitoring System (No Physical Action)";
+    pill.className = "pill monitoring";
+  }
+  updateUI();
+});
+
+document.getElementById("autoLoopChk").addEventListener("change", (e) => {
+  if (e.target.checked) {
+    autoTimer = setInterval(stepFeedback, 900);
+  } else {
+    clearInterval(autoTimer);
+  }
+});
+
+document.getElementById("stepBtn").addEventListener("click", stepFeedback);
+envSlider.addEventListener("input", updateUI);
+threshSlider.addEventListener("input", updateUI);
+
+// Render mini quiz
+const qContainer = document.getElementById("quizContainer");
+quizQuestions.forEach((item, qIdx) => {
+  const box = document.createElement("div");
+  box.className = "challenge-box";
+  box.innerHTML = `<div style="font-size:0.86rem; font-weight:600;">${item.q}</div>`;
+  const row = document.createElement("div");
+  row.className = "options-row";
+  item.opts.forEach((optText, oIdx) => {
+    const b = document.createElement("button");
+    b.className = "opt-btn";
+    b.textContent = optText;
+    b.addEventListener("click", () => {
+      row.querySelectorAll(".opt-btn").forEach(btn => btn.classList.remove("correct", "wrong"));
+      b.classList.add(oIdx === item.ans ? "correct" : "wrong");
+    });
+    row.appendChild(b);
+  });
+  box.appendChild(row);
+  qContainer.appendChild(box);
+});
+
+updateUI();
+</script>
+</body>
+</html>

@@ -69,12 +69,21 @@ called a **feedback loop**.
 | Actuator | Changes the physical environment |
 | Feedback | Uses the changed reading in the next control decision |
 
+### Interactive control loop simulator
+
+Explore the sensor-to-actuator process in greenhouse, irrigation, streetlight,
+and chemical-vat examples. Change the readings and target values, switch
+between control and monitoring, and step through the feedback loop.
+
+<p><a href="/simulations/igcse-control-loop-simulator.html" target="_blank" rel="noopener">Open the interactive control loop simulator</a></p>
+
 ## 4. Essential sensors
 
 | Sensor | What it measures | Example uses |
 | --- | --- | --- |
 | Temperature | Thermal energy in air, liquid, or material | Heating, refrigerators, reactors, greenhouses |
-| Moisture/humidity | Water in soil or material; water vapour in air | Irrigation, greenhouse misting, server rooms |
+| Moisture | Water in soil or material | Irrigation |
+| Humidity | Water vapour in air | Greenhouse misting, server rooms |
 | Light | Ambient brightness, often using an LDR or photodiode | Street lights, car headlights, screen brightness |
 | Infrared | Active: broken beams; passive: body heat radiation | Doors, motion alarms, industrial safety |
 | Pressure | Force or gas/fluid pressure on a surface | Floor mats, weighbridges, tyre pressure, vessels |
