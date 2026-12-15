@@ -33,6 +33,7 @@ assessment and project criteria.
 | [Lesson 10: Independent Project Build](./Python/L10-Independent-Project-Build) | Build a program using the shared criteria |
 | [Lesson 11: Project Completion and Testing](./Python/L11-Project-Completion-and-Testing) | Finish, test, and improve the project |
 | [Lesson 12: Project Showcase and Evaluation](./Python/L12-Project-Showcase-and-Evaluation) | Share a program, give feedback, and evaluate it |
+| [Mini-project: Turtle Clicker](./Python/L13-Turtle-Clicker-Project) | Assemble a clicker game, complete key code, and test it |
 
 ## Shared project goals
 
