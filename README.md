@@ -35,6 +35,8 @@ static hosting provider.
 
 For step-by-step guidance on writing lessons, managing shared links, adding
 media, and changing styles, see the [teacher maintenance guide](docs/teacher-maintenance.md).
+For a supervised student design project, see the
+[student design project guide](docs/student-design-project.md).
 
 ## Cloudflare
 

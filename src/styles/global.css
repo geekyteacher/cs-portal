@@ -1,3 +1,4 @@
+/* Theme tokens and base styles */
 :root {
   color-scheme: dark;
   font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
@@ -46,6 +47,7 @@ h3 {
   color: var(--secondary);
 }
 
+/* Site header and navigation */
 .site-header {
   display: flex;
   align-items: center;
@@ -82,6 +84,7 @@ h3 {
   color: var(--accent);
 }
 
+/* Main content and page headings */
 main {
   flex: 1;
   width: min(100% - 48px, 1120px);
@@ -116,6 +119,7 @@ main {
   text-transform: uppercase;
 }
 
+/* Home page and resource cards */
 .course-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
@@ -168,6 +172,7 @@ main {
   font-size: 1.35rem;
 }
 
+/* Course page utilities and empty states */
 .page-heading {
   padding-bottom: 28px;
 }
@@ -183,6 +188,7 @@ main {
   border-top: 1px solid var(--line);
 }
 
+/* Course breadcrumbs and navigation */
 .course-breadcrumbs {
   display: flex;
   flex-wrap: wrap;
@@ -300,6 +306,7 @@ main {
   font-weight: 700;
 }
 
+/* Lesson content and Markdown elements */
 .lesson-content {
   min-width: 0;
   padding-bottom: 30px;
@@ -478,6 +485,7 @@ main {
   padding: 12px 14px;
 }
 
+/* Course landing pages and school links */
 .lesson-description,
 .course-description,
 .muted-copy {
@@ -519,6 +527,7 @@ main {
   font-size: 1.15rem;
 }
 
+/* Footer */
 .site-footer {
   padding: 20px 24px;
   border-top: 1px solid var(--line);
@@ -536,6 +545,7 @@ main {
   color: var(--accent);
 }
 
+/* Responsive adjustments */
 @media (max-width: 720px) {
   .site-header {
     align-items: flex-start;
